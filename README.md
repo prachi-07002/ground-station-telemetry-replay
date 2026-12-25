@@ -11,6 +11,15 @@ are all synthetic and seeded, so every number below is reproducible.
 
 ## Architecture
 
+```mermaid
+flowchart LR
+  D[Impaired downlink] --> R[CRC validation and dedupe]
+  R --> O[Reordering and clock drift correction]
+  O --> G[Flagged gap filling]
+  G --> A[Anomaly and flight event detection]
+  A --> REP[Post-flight report]
+```
+
 ```
 simulator.py    analytic flight profile (liftoff 2 s, apogee 1200 m at
                 35 s, landing 58 s), 8 noisy channels at 10 Hz:
