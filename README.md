@@ -90,7 +90,7 @@ flight is the price of thresholds tight enough to catch the faults;
 loosening them trades false alarms for missed/delayed detections.
 That tradeoff, not a perfect score, is the real result.
 
-## Honest limitations
+## Limitations
 
 - Analytic altitude profile and synthetic noise, not aerodynamics,
   not a real vehicle, not real radio/link behaviour.
@@ -105,34 +105,3 @@ That tradeoff, not a perfect score, is the real result.
   hence 680 vs 800 ppm; a real system would need tighter time sync.
 - Max-Q is a proxy from the pressure channel, not a loads analysis.
 
-## Explain it in an interview
-
-**60-second pitch:** "I built a simulated ground station for rocket
-telemetry. The downlink loses, corrupts, duplicates and reorders
-packets and the onboard clock drifts, so the receiver validates CRCs,
-dedupes and reorders by sequence number, estimates clock drift, and
-fills gaps by interpolation that is explicitly flagged as estimated
-and excluded from alarms. On top of that I run four anomaly detectors
--- threshold, rate-of-change, rolling z-score, and a cross-channel
-check that altitude derivative matches reported velocity -- and score
-them against injected faults over 30 seeded flights: 89 of 90 faults
-detected, mean delay 0.87 seconds, about 2 false-alarm events per
-flight. It also detects liftoff, max-Q proxy, apogee and landing, and
-writes a post-flight data-quality report."
-
-**Likely questions:**
-1. *Why CRC instead of just trusting the link?* Corruption must be
-   detected and rejected, never silently repaired into fake data;
-   CRC-16/CCITT catches burst errors cheaply, check value 0x29B1.
-2. *Why flag interpolated frames?* Interpolated values are invented;
-   alarming on them, or hiding a gap with them, corrupts both the
-   report and the detector statistics.
-3. *Why four detectors?* Each catches a different failure shape:
-   threshold = out of limits, rate = step/jump, z-score = drift from
-   recent behaviour, cross-channel = sensors disagreeing with physics.
-4. *Why false alarms at all?* Noise derivatives and tight thresholds;
-   the operating point is a tradeoff you choose and measure, here
-   89/90 detected at 2.2 false events per flight.
-5. *What would break on real hardware?* Real link timing, bursty
-   loss, sensor biases that drift slowly, time sync, and thresholds
-   that need flight-data calibration instead of simulator tuning.
